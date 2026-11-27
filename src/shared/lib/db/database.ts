@@ -13,6 +13,9 @@ import {
 let databaseInstance: DB | null = null;
 let initializationPromise: Promise<DB> | null = null;
 
+/** Writes that must commit or roll back together with the schema version. */
+type SqlExecutor = Pick<DB, 'execute'>;
+
 function createDatabase(): DB {
   return open({ name: DATABASE_NAME });
 }
@@ -49,19 +52,16 @@ function readSchemaVersion(db: DB): number {
   return 0;
 }
 
-async function migrateFromV1ToV2(db: DB): Promise<void> {
-  await db.execute(
-    'ALTER TABLE calendar_days ADD COLUMN holiday_name_tr TEXT',
-  );
-  await db.execute(
-    'ALTER TABLE calendar_days ADD COLUMN holiday_name_id TEXT',
-  );
-  await db.execute(
-    'ALTER TABLE calendar_days ADD COLUMN holiday_name_ja TEXT',
-  );
+async function migrateFromV1ToV2(db: SqlExecutor): Promise<void> {
+  await db.execute('ALTER TABLE calendar_days ADD COLUMN holiday_name_tr TEXT');
+  await db.execute('ALTER TABLE calendar_days ADD COLUMN holiday_name_id TEXT');
+  await db.execute('ALTER TABLE calendar_days ADD COLUMN holiday_name_ja TEXT');
 }
 
-async function readMetadataValue(db: DB, key: string): Promise<string | null> {
+async function readMetadataValue(
+  db: SqlExecutor,
+  key: string,
+): Promise<string | null> {
   const result = await db.execute(
     'SELECT value FROM app_metadata WHERE key = ? LIMIT 1',
     [key],
@@ -71,7 +71,7 @@ async function readMetadataValue(db: DB, key: string): Promise<string | null> {
   return typeof rawValue === 'string' ? rawValue : null;
 }
 
-async function migrateFromV2ToV3(db: DB): Promise<void> {
+async function migrateFromV2ToV3(db: SqlExecutor): Promise<void> {
   const activeYear = await readMetadataValue(db, ACTIVE_YEAR_METADATA_KEY);
   const userJsonImportActive =
     (await readMetadataValue(db, ACTIVE_CALENDAR_USER_JSON_IMPORT_KEY)) === '1';
@@ -158,7 +158,7 @@ async function migrateFromV2ToV3(db: DB): Promise<void> {
   }
 }
 
-async function migrateFromV3ToV4(db: DB): Promise<void> {
+async function migrateFromV3ToV4(db: SqlExecutor): Promise<void> {
   await db.execute(
     `CREATE TABLE IF NOT EXISTS vacation_periods (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -169,7 +169,7 @@ async function migrateFromV3ToV4(db: DB): Promise<void> {
   );
 }
 
-async function migrateFromV4ToV5(db: DB): Promise<void> {
+async function migrateFromV4ToV5(db: SqlExecutor): Promise<void> {
   await db.execute('ALTER TABLE calendar_days ADD COLUMN holiday_name_es TEXT');
 }
 
@@ -180,26 +180,35 @@ async function applyMigrations(db: DB, currentVersion: number): Promise<void> {
     );
   }
 
-  if (currentVersion < 1) {
-    await db.executeBatch(SCHEMA_COMMANDS);
-  } else {
-    if (currentVersion < 2) {
-      await migrateFromV1ToV2(db);
-    }
-    if (currentVersion < 3) {
-      await migrateFromV2ToV3(db);
-    }
-    if (currentVersion < 4) {
-      await migrateFromV3ToV4(db);
-    }
-    if (currentVersion < 5) {
-      await migrateFromV4ToV5(db);
-    }
+  if (currentVersion === DATABASE_SCHEMA_VERSION) {
+    return;
   }
 
-  if (currentVersion !== DATABASE_SCHEMA_VERSION) {
-    await db.execute(`PRAGMA user_version = ${DATABASE_SCHEMA_VERSION}`);
-  }
+  // Schema changes and user_version commit together. A failed ALTER used to
+  // stay on disk while the version stayed old, so the next launch repeated
+  // the same ALTER and could not open the database.
+  await db.transaction(async tx => {
+    if (currentVersion < 1) {
+      for (const [statement] of SCHEMA_COMMANDS) {
+        await tx.execute(statement);
+      }
+    } else {
+      if (currentVersion < 2) {
+        await migrateFromV1ToV2(tx);
+      }
+      if (currentVersion < 3) {
+        await migrateFromV2ToV3(tx);
+      }
+      if (currentVersion < 4) {
+        await migrateFromV3ToV4(tx);
+      }
+      if (currentVersion < 5) {
+        await migrateFromV4ToV5(tx);
+      }
+    }
+
+    await tx.execute(`PRAGMA user_version = ${DATABASE_SCHEMA_VERSION}`);
+  });
 }
 
 export function getDatabase(): DB {
