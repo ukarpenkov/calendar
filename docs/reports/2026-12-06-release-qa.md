@@ -116,6 +116,20 @@
 
 На старте сессии в рабочем дереве были незакоммиченные изменения (memo `MonthPage`, `active`, `transitionProgress`-проп, `yearLayerStyle`). Они исчезли ≈21:30 (внешний процесс/IDE откатил файлы к HEAD; `git diff HEAD` пуст, содержимое совпадает с `37e8f57`). Эти изменения **не входят** в релизный baseline и в этой приёмке не оценивались; если они были нужны, их надо применить осознанно и прогнать тесты заново. Вместо них риск лишних remount'ов закрыт правкой `adopt()` (см. выше).
 
+## Проверка коммита и чистой сборки (после коммита)
+
+- **Коммит:** `e30e6c7a3f9d50d9fa50223bb5b1bdc79861367a` — `fix(month): avoid pager remounts and fix release QA findings`, родитель `37e8f57`, ветка `main`, уже в `origin/main`. Рабочее дерево чистое.
+- **Состав:** 13 файлов — 4 `src/**/*.ts(x)`, 2 изменённых теста + новый property-тест, 2 скрипта приёмки, `README.md`, 3 отчёта; 3275 вставок / 27 удалений. Секретов и артефактов сборки в коммите нет (`android/keystore.properties` и `android/app/upload-release.jks` покрыты `.gitignore:35,40`).
+- **Гейты на коммите:** `jest` 42/319 — PASS, `tsc` — 0, `eslint` — 0.
+- **Чистая сборка:** `./gradlew clean assembleRelease bundleRelease` с первого раза падает на `:app:configureCMakeRelWithDebInfo[...]` — prefab не находит `node_modules/react-native-reanimated/android/build/intermediates/prefab_package/release/prefab` (каталог удалён `clean`, а configure приложения стартует раньше, чем библиотека пересоздаёт prefab-пакет). Повторный `./gradlew assembleRelease bundleRelease` — **BUILD SUCCESSFUL**. Это известное поведение AGP 9 + RN 0.84 при clean-сборке, к коммиту отношения не имеет: в нём нет нативных/сборочных файлов, а инкрементальная сборка и `bundleRelease` собираются одним прогоном.
+- **Артефакты чистой сборки** (размеры байт-в-байт совпадают со сборкой того же дерева до `clean`):
+  - APK `prod-calendar-release.apk`: 129 996 987 Б, sha256 `1a693712ad794106c23e98db380e39963a0a97a9d16f0dd46a339e2a8d494e27`, `14.0 / versionCode 15`, V2-подпись upload-ключом (`7f899993…`);
+  - AAB `app-release.aab`: 109 111 669 Б, sha256 `465e7ca835cae727948d182a99c40513e67068d4c4b92d1191dc896a1d9345fd`.
+- **Проверка с нуля:** `adb uninstall` (полное удаление данных и SQLite) → установка APK → первый запуск (splash → год, сид 2027 из bundled JSON) → открытие месяца. На fresh install: полный suite пейджинга — **PASS**, полный layout-набор — **25/25 PASS**, `--section stress` — **28/28 PASS**. `logcat` — без FATAL и JS-ошибок.
+- Примечание: `test-month-paging.py` по контракту требует заранее открытый **январь** (docstring «Open January first»); запуск из другого месяца падает на precondition-проверке, а не на поведении приложения. После открытия января suite проходит стабильно (проверено дважды).
+
+Вывод: коммит `e30e6c7` содержит ровно проверенный код, артефакты релиза воспроизводимы, чистая установка и ключевые нативные сценарии проходят. Релиз можно публиковать.
+
 ## Как воспроизвести
 
 ```bash
