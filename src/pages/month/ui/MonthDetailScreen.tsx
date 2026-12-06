@@ -91,14 +91,10 @@ export function MonthDetailScreen({
   const todayDate = getLocalIsoDate();
 
   const viewportKey = `${windowWidth}x${windowHeight}`;
-  // A prepared month and the one actually opened can differ. Give each new
-  // opening its matching native initial page; retain it through paging and rotation.
-  const pagerSession = useRef({ visible, initialMonth: month });
-  if (!visible || !pagerSession.current.visible) {
-    pagerSession.current.initialMonth = month;
-  }
-  pagerSession.current.visible = visible;
-  const pagerKey = `${pagerSession.current.initialMonth}`;
+  // The pager is mounted once and the prepared month is applied to it without
+  // animation while the layer is hidden, so preparing another month never
+  // remounts the twelve pages (which used to happen on every touch-down in the
+  // year list). Its initial page is the month present at first mount.
   const verticalOffsets = useRef(new Map<string, number>()).current;
 
   const monthLayoutMetrics = useMemo(
@@ -197,6 +193,14 @@ export function MonthDetailScreen({
     });
     return () => sub.remove();
   }, [covered, handleBack, visible]);
+
+  // While the month closes, its layer is still interactive. Opening settings in
+  // that 240 ms window would swallow the tap (or drop the settings layer without
+  // its own transition), so the gear is ignored until the close finishes.
+  const handleOpenSettings = useCallback(() => {
+    if (isClosingRef.current) return;
+    onOpenSettings();
+  }, [onOpenSettings]);
 
   // The parent month mirrors confirmed native selection, so the title and
   // interactive dates always describe the selected page.
@@ -400,13 +404,12 @@ export function MonthDetailScreen({
             <SettingsGearButton
               palette={palette}
               accessibilityLabel={t('year.menu.settings')}
-              onPress={onOpenSettings}
+              onPress={handleOpenSettings}
             />
           </View>
         </View>
 
         <MonthPagerViewport
-          key={pagerKey}
           ref={pagerRef}
           month={month}
           visible={visible && !covered}

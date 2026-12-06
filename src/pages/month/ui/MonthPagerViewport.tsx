@@ -66,10 +66,22 @@ export const MonthPagerViewport = forwardRef<
 
   useLayoutEffect(() => {
     // The normal path is native selection -> parent month, with no scroll back.
-    // This branch only handles an external change (for example a new calendar).
+    // This branch only handles an external change (for example a new calendar or
+    // a different month prepared while the layer is hidden).
     const reopening = visible && !wasVisible.current;
     wasVisible.current = visible;
-    if (reopening || month !== navigation.selected) run(navigation.jump(month));
+    if (!reopening && month === navigation.selected) return;
+    const command = navigation.jump(month);
+    if (!visible || reopening) {
+      // The page is moved without animation while nothing is on screen. Adopt it
+      // immediately: ViewPager2 reports no selection for an already-current page,
+      // and rebuilding the whole pager for every prepared month would remount all
+      // twelve pages on each touch-down in the year list.
+      navigation.adopt(month);
+      run(command ? { month: command.month, animated: false } : null);
+      return;
+    }
+    run(command);
   }, [month, navigation, run, visible]);
 
   useEffect(() => {

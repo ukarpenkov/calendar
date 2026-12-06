@@ -98,3 +98,18 @@ test('resuming on the same page never waits for a native selection that may not 
   pager.request(1);
   expect(pager.next(true)).toEqual({ month: 2, animated: true });
 });
+
+test('adopting a page synced while hidden clears stale commands and rejects late selection', () => {
+  const pager = createPagerNavigation(1, 12);
+  pager.request(1);
+  pager.next(true); // queued arrow to month 2
+  expect(pager.adopt(6)).toBe(true);
+  expect(pager.selected).toBe(6);
+  expect(pager.next(true)).toBeNull();
+  expect(pager.select(2)).toBe(false); // late selection of the old target
+  pager.request(1);
+  expect(pager.next(true)).toEqual({ month: 7, animated: true });
+  expect(pager.adopt(0)).toBe(false);
+  expect(pager.adopt(13)).toBe(false);
+  expect(pager.adopt(NaN)).toBe(false);
+});

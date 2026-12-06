@@ -265,18 +265,40 @@ test('resume cancels an interrupted arrow queue without rebuilding the image or 
   expectMonth(6);
 });
 
-test('reopening a prepared month starts at its own page and ignores callbacks from the disposed pager', () => {
+test('reopening a prepared month jumps to its own page without rebuilding the pager', () => {
   render(11, false);
-  const stale = pager().props.onPageSelected;
+  const native = pager();
+  const stale = native.props.onPageSelected;
   update({ month: 1, visible: true });
-  expect(pager().props.initialPage).toBe(0);
+  // Preparing another month moves the existing pager instead of remounting the
+  // twelve pages, which used to happen on every touch-down in the year list.
+  expect(pager()).toBe(native);
+  expect(native.props.commands.setPageWithoutAnimation).toHaveBeenCalledWith(0);
   act(() => stale({ nativeEvent: { position: 10 } }));
   expectMonth(1);
   state('dragging');
   select(2);
   state('idle');
   expectMonth(2);
-  expect(pager().props.initialPage).toBe(0);
+  expect(pager()).toBe(native);
+});
+
+test('settings stay closed when the gear is pressed while the month is closing', () => {
+  const openSettings = jest.mocked(props.onOpenSettings);
+  openSettings.mockClear();
+  render(7);
+  const back = renderer.root
+    .findAllByProps({ accessibilityLabel: 'Back to year' })
+    .find(node => typeof node.props.onPress === 'function')!;
+  const gear = renderer.root
+    .findAllByProps({ accessibilityLabel: 'Settings' })
+    .find(node => typeof node.props.onPress === 'function')!;
+
+  act(() => gear.props.onPress());
+  expect(openSettings).toHaveBeenCalledTimes(1);
+  act(() => back.props.onPress());
+  act(() => gear.props.onPress());
+  expect(openSettings).toHaveBeenCalledTimes(1);
 });
 
 test('vertical offsets are restored per orientation without remounting or repositioning on selection', () => {

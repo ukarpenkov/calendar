@@ -19,11 +19,14 @@ LABELS = {
     'settings': ('Настройки', 'Settings', 'Ajustes'),
     'next': ('Следующий месяц', 'Next month', 'Mes siguiente'),
     'previous': ('Предыдущий месяц', 'Previous month', 'Mes anterior'),
-    'back': ('Назад', 'Back', 'Atrás'),
+    'back': ('Назад', 'Go back', 'Back', 'Atrás', 'Volver', 'Geri', 'Kembali', '戻る'),
     'year': ('К году', 'Back to year', 'Volver al año'),
 }
-MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-          'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+MONTHS_RU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+             'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+             'August', 'September', 'October', 'November', 'December']
+MONTHS = MONTHS_RU + MONTHS_EN
 
 
 def main():
@@ -171,7 +174,8 @@ def main():
             shell('input', 'swipe', w//2, h//5, w//2, 4*h//5, 250)
         root = snapshot(name+'-year-top')
         for attempt in range(6):
-            found = [n for n in root.iter('node') if n.get('content-desc') == MONTHS[month-1]]
+            found = [n for n in root.iter('node')
+                     if n.get('content-desc') in (MONTHS_RU[month-1], MONTHS_EN[month-1])]
             if found:
                 tap(found[0])
                 return check(month, name)

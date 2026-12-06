@@ -55,5 +55,21 @@ export function createPagerNavigation(initialMonth: number, pageCount: number) {
       command = requested === selected ? null : jump;
       return jump;
     },
+    /**
+     * Adopt the page that was moved to without animation while the pager was
+     * hidden (or as it reopens). ViewPager2 does not report a selection for the
+     * already-current page, so waiting for `select` would leave the controller
+     * pointing at the previous month and swallow the next arrow.
+     */
+    adopt(month: number): boolean {
+      if (!Number.isInteger(month) || month < 1 || month > pageCount) {
+        return false;
+      }
+      selected = month;
+      requested = month;
+      command = null;
+      state = 'idle';
+      return true;
+    },
   };
 }

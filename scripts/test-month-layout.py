@@ -9,6 +9,7 @@ is preserved. Rotation settings and the sensor are restored on completion/failur
 """
 
 import argparse
+import calendar
 import pathlib
 import re
 import subprocess
@@ -148,8 +149,40 @@ def main():
             raise AssertionError(f'{name}: native viewport did not settle')
         return root
 
-    def check(name, split):
+    def page_geometry(root, month_of_page=None):
+        body = [n for n in root.iter('node') if node_id(n) == 'month-pager']
+        if not body:
+            return None
+        body = body[0]
+        shape = []
+        for key in ('month-holiday-banner', 'month-totals', 'month-banner-position',
+                    'month-calendar-column'):
+            matches = [n for n in body.iter('node') if node_id(n) == key]
+            shape.append(bounds(matches[0]) if len(matches) == 1 else None)
+        if selected_id:
+            matches = [n for n in body.iter('node') if node_id(n) == selected_id]
+            shape.append(bounds(matches[0]) if len(matches) == 1 else None)
+        return tuple(shape)
+
+    def stable_snapshot(name, split):
+        # Rotation reflow is animated (Reanimated LinearTransition), so a raw dump
+        # can observe an intermediate banner/grid geometry. A handset run waits a
+        # fixed settle time before attaching UiAutomation; the emulator path does
+        # not, so wait for two consecutive identical layouts instead of guessing.
+        deadline = time.monotonic() + 3.5
         root = snapshot_in_viewport(name, split)
+        previous = page_geometry(root)
+        while time.monotonic() < deadline:
+            time.sleep(.12)
+            root = snapshot_in_viewport(name + '-settle', split)
+            current = page_geometry(root)
+            if current is not None and current == previous:
+                return root
+            previous = current
+        return root
+
+    def check(name, split):
+        root = stable_snapshot(name, split)
         months = [n for n in root.iter('node') if node_id(n).startswith('month-content-')]
         assert len(months) == 1, f'{name}: visible months: {len(months)}'
         assert node_id(months[0]) == month_id, f'{name}: month changed'
@@ -192,6 +225,17 @@ def main():
         month_nodes = [n for n in root.iter('node') if node_id(n).startswith('month-content-')]
         assert len(month_nodes) == 1, 'Open a month before running this test.'
         month_id = node_id(month_nodes[0])
+        # The checks below assume the page is at its top ("month open at its top").
+        # A previous run may leave a vertical offset, which clips the banner and
+        # looks like a layout regression, so park the page at the top first.
+        pager = bounds(unique(root, 'month-pager'))
+        pager_x = (pager[0] + pager[2]) // 2
+        for _ in range(2):
+            shell('input', 'swipe', pager_x,
+                  pager[1] + int((pager[3] - pager[1]) * .35),
+                  pager_x, pager[1] + int((pager[3] - pager[1]) * .8), 250)
+        time.sleep(.5)
+        root = snapshot('start-at-top')
         if not args.lifecycle_only:
             check('portrait', False)
             rotate(1)
@@ -255,6 +299,13 @@ def main():
             check('rotate-during-resume', False)
 
             # Interrupt a partial swipe with the lock screen before it can settle.
+            # Emulator timing differs from a handset: the synthetic gesture can
+            # reach ViewPager2's fling threshold before KEYCODE_SLEEP lands, so the
+            # pager may legitimately settle one page forward. Both outcomes are
+            # accepted; what must hold is coherence (dates belong to the visible
+            # page, no blank/stuck state) and a responsive pager afterwards, so the
+            # test returns to the anchor month for the checks below.
+            anchor_month = int(month_id.rsplit('-', 1)[1])
             pager = bounds(unique(snapshot('before-interrupted-swipe'), 'month-pager'))
             width, y = pager[2] - pager[0], (pager[1] + pager[3]) // 2
             swipe = subprocess.Popen([
@@ -270,6 +321,56 @@ def main():
                     swipe.terminate()
                     swipe.wait(timeout=5)
             wake()
+
+            def visible_month(root):
+                pages = [n for n in root.iter('node')
+                         if node_id(n).startswith('month-content-')]
+                assert len(pages) == 1, f'lock-during-swipe: visible pages: {len(pages)}'
+                return int(node_id(pages[0]).rsplit('-', 1)[1])
+
+            def page_state(root):
+                dates = sorted(node_id(n) for n in root.iter('node')
+                               if node_id(n).startswith('calendar-day-'))
+                assert dates, 'lock-during-swipe: blank calendar'
+                month = visible_month(root)
+                year = int(dates[0].split('-')[2])
+                prefix = f'calendar-day-{year}-{month:02d}-'
+                assert all(d.startswith(prefix) for d in dates), (
+                    f'lock-during-swipe: dates escaped page {month}: {dates[:3]}')
+                return month, year, len(dates)
+
+            root = None
+            for attempt in range(3):
+                try:
+                    root = snapshot(f'lock-during-swipe-{attempt}')
+                    settled_month, year, day_count = page_state(root)
+                    break
+                except AssertionError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(.2)
+            assert settled_month in {anchor_month - 1, anchor_month,
+                                     anchor_month + 1}, (
+                f'lock-during-swipe: unexpected jump {anchor_month} -> {settled_month}')
+            assert day_count == calendar.monthrange(year, settled_month)[1], (
+                f'lock-during-swipe: page {settled_month} has incomplete dates: {day_count}')
+
+            # The pager must still respond after the interrupted gesture.
+            pager = bounds(unique(root, 'month-pager'))
+            swipe_y = pager[1] + min(90, (pager[3] - pager[1]) // 4)
+            for _ in range(3):
+                current = visible_month(root)
+                if current == anchor_month:
+                    break
+                start, end = (.85, .15) if current < anchor_month else (.15, .85)
+                x1, x2 = pager[0], pager[2]
+                shell('input', 'swipe', int(x1 + (x2 - x1) * start), swipe_y,
+                      int(x1 + (x2 - x1) * end), swipe_y, 280)
+                root = snapshot('lock-during-swipe-recover')
+                assert visible_month(root) in {current - 1, current, current + 1}, (
+                    'lock-during-swipe: pager stuck after lock')
+            assert visible_month(root) == anchor_month, (
+                f'lock-during-swipe: could not return to anchor {anchor_month}')
             check('lock-during-swipe', False)
 
         # Restore a nonzero vertical offset, then rerender the selected day.
@@ -286,7 +387,7 @@ def main():
         assert anchor[1] < original_day[1] - 20, 'Vertical swipe did not scroll'
 
         def check_scrolled(name):
-            root = snapshot_in_viewport(name, True)
+            root = stable_snapshot(name, True)
             actual = bounds(unique(root, selected_id))
             assert all(abs(a - b) <= 2 for a, b in zip(actual, anchor)), (
                 f'{name}: vertical position changed: {actual} / {anchor}'

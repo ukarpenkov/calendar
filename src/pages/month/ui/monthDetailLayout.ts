@@ -46,8 +46,14 @@ export function getMonthContentMaxWidth(
     return fullContentWidth;
   }
 
-  let w = Math.min(fullContentWidth, minDimension - horizontalPadding);
-  return Math.max(w, MONTH_CONTENT_MIN_WIDTH);
+  // Never exceed the column that is actually available: in narrow freeform /
+  // multi-window landscape windows the min width must shrink, not overflow the
+  // page and clip the calendar.
+  const availableWidth = Math.min(fullContentWidth, minDimension - horizontalPadding);
+  return Math.max(
+    0,
+    Math.min(Math.max(availableWidth, MONTH_CONTENT_MIN_WIDTH), fullContentWidth),
+  );
 }
 
 /**
