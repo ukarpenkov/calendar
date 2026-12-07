@@ -9,26 +9,26 @@ See holidays, plan time off and keep your 2027 calendar handy, even offline.
 Full description:
 Make room for the days you look forward to.
 
-See your 2027 workdays, weekends and public holidays in one clear calendar. Find opportunities for a longer break, plan your vacation dates and check the month ahead without counting days by hand.
+See your 2027 working days, weekends and public holidays in one clear calendar. Find opportunities for a longer break, plan your vacation dates and check the month ahead without counting days by hand.
 
 YOUR WHOLE YEAR AT A GLANCE
-See all 12 months on one screen, then tap a month for a closer look. Check working days, days off and working-hour totals based on your selected calendar. Shortened working days are marked where included in the calendar data.
+See all 12 months on one screen, then tap a month for a closer look. Check working days, days off and total working hours for the calendar you select. Shortened working days are marked when the calendar includes that information.
 
 TIME OFF YOU CAN SEE
-Add vacation periods, choose their colors and see how they fit around weekends and holidays. View the total days and working days in each period to help you decide when to take a break.
+Add vacation periods, choose a color for each and see how they fall around weekends and holidays. Each period shows its total days and working days, so you can decide when to take a break.
 
 TODAY, RIGHT ON YOUR HOME SCREEN
-Add a calendar widget to see today's date and day type without opening the app. Seasonal and holiday illustrations bring a little personality to your daily routine.
+Add a calendar widget to see today's date and what kind of day it is without opening the app. Seasonal and holiday illustrations bring a little personality to your daily routine.
 
 READY WHEN YOU NEED IT
-Use your calendar offline, with no account required. Calendar data and saved vacation plans stay on your device. Choose a light or dark theme for comfortable viewing.
+Use the calendar offline, with no account required. Calendar data and saved vacation plans stay on your device. Choose a light or dark theme for comfortable viewing.
 
-CHOOSE YOUR CALENDAR
-Includes 2027 calendars for Russia, Türkiye, Indonesia, Japan and Mexico. Switching to a country's language loads its calendar. The interface is available in English, Russian, Turkish, Indonesian, Japanese and Spanish.
+CHOOSE YOUR COUNTRY AND LANGUAGE
+The app includes 2027 calendars for Russia, Türkiye, Indonesia, Japan and Mexico. Selecting the language of one of these countries loads the matching calendar. The interface is available in English, Russian, Turkish, Indonesian, Japanese and Spanish.
 
-Need a different country or year? Import a compatible calendar JSON file or paste compatible JSON text. A ready-made prompt is also available to help you prepare a calendar in an external AI chat and import the result. Importing a custom calendar switches the interface to English.
+Need a different country or year? Import a calendar file in the supported JSON format, or paste the JSON text. You can also copy ready-made instructions to prepare a calendar in an external AI chat, then import the result. Importing a custom calendar switches the interface to English.
 
-From a quick date check to planning your next vacation, keep the year ahead in view.
+From a quick date check to planning your next vacation, the year ahead is always in view.
 
 === Russian | ru-RU ===
 
@@ -164,28 +164,28 @@ App name:
 Calendario México 2027
 
 Short description:
-Consulta días festivos y planea tus vacaciones de 2027, incluso sin conexión.
+Consulta los días festivos y planea tus vacaciones de 2027, aun sin conexión.
 
 Full description:
 Tu próximo descanso empieza con una mirada al calendario.
 
-Consulta los días festivos, fines de semana y días laborables de México en 2027. Revisa cómo caen las fechas y encuentra oportunidades para organizar un fin de semana largo, un viaje o unos días para ti.
+Consulta los días festivos, fines de semana y días laborables de México en 2027. Fíjate en qué día de la semana caen y encuentra oportunidades para organizar un fin de semana largo, planear un viaje o regalarte unos días.
 
 TODO EL AÑO A LA VISTA
-Ve los 12 meses en una sola pantalla y toca un mes para consultar sus detalles. Revisa los totales de días laborables, días de descanso y horas de trabajo según el calendario seleccionado. Las jornadas reducidas se muestran cuando están incluidas en los datos.
+Ve los 12 meses en una sola pantalla y toca un mes para consultar sus detalles. Revisa los totales de días laborables, días de descanso y horas de trabajo según el calendario seleccionado. Los días con jornada reducida se marcan cuando el calendario incluye esa información.
 
-TUS VACACIONES, EN CONTEXTO
-Agrega periodos de vacaciones, elige sus colores y observa cómo coinciden con fines de semana y días festivos. Consulta el total de días y los días laborables de cada periodo para elegir tus fechas.
+TUS VACACIONES, A LA VISTA
+Agrega periodos de vacaciones, elige un color para cada uno y observa cómo encajan con los fines de semana y los días festivos. Consulta el total de días y cuántos de ellos son laborables en cada periodo para elegir tus fechas.
 
 HOY, EN TU PANTALLA DE INICIO
-Agrega un widget para ver la fecha de hoy y el tipo de día sin abrir la app. Las ilustraciones de temporada y fechas especiales le dan un toque personal a tu calendario.
+Agrega un widget para ver la fecha de hoy y qué tipo de día es sin abrir la app. Las ilustraciones de temporada y de fechas especiales le dan un toque personal a tu calendario.
 
 DISPONIBLE SIN CONEXIÓN
-Usa el calendario sin internet y sin crear una cuenta. Los datos del calendario y las vacaciones guardadas permanecen en tu dispositivo. Elige el tema claro u oscuro para verlo a tu gusto.
+Usa el calendario sin internet y sin crear una cuenta. Los datos del calendario y las vacaciones que guardes se quedan en tu dispositivo. Elige el tema claro u oscuro según tu preferencia.
 
-ELIGE PAÍS E IDIOMA
-Incluye calendarios de 2027 para México, Rusia, Turquía, Indonesia y Japón. Al elegir el idioma de uno de esos países, se carga su calendario. La app está disponible en español, inglés, ruso, turco, indonesio y japonés.
+ELIGE EL PAÍS Y EL IDIOMA
+Incluye calendarios de 2027 para México, Rusia, Turquía, Indonesia y Japón. Al cambiar al idioma de uno de esos países, se carga el calendario correspondiente. La app está disponible en español, inglés, ruso, turco, indonesio y japonés.
 
-Para otro país o año, importa un archivo JSON de calendario compatible o pega el texto JSON. También encontrarás un prompt para preparar un calendario en un chat de IA externo e importar el resultado. Al importar un calendario personalizado, la interfaz cambia a inglés.
+¿Necesitas otro país u otro año? Importa un archivo JSON de calendario compatible o pega el texto en formato JSON. También encontrarás instrucciones listas para preparar un calendario en un chat de IA externo e importar el resultado. Al importar un calendario personalizado, la interfaz cambia a inglés.
 
-Ten el año a la vista y empieza a planear los días que más esperas.
+Ten todo el año a la vista y empieza a planear los días que más esperas.
