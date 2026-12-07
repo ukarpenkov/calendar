@@ -47,6 +47,49 @@ const COLOR_PRESETS = [
   { hex: '#22C55E', name: 'Green' },
 ];
 
+const DEFAULT_COLOR = COLOR_PRESETS[0].hex;
+
+function DateField({
+  label,
+  testID,
+  iso,
+  palette,
+  onPress,
+}: {
+  label: string;
+  testID: string;
+  iso: string | null;
+  palette: CalendarPalette;
+  onPress: () => void;
+}) {
+  const display = iso ? isoToDisplayDate(iso) : 'DD.MM';
+  return (
+    <>
+      <Text style={[styles.cardTitle, { color: palette.title }]}>{label}</Text>
+      <MotionPressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: display }}
+        testID={testID}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.input,
+          {
+            backgroundColor: palette.surfaceMuted,
+            borderColor: palette.border,
+            opacity: pressed ? 0.8 : 1,
+          },
+        ]}
+      >
+        <Text style={[styles.dateText, { color: iso ? palette.title : palette.subtitle }]}>
+          {display}
+        </Text>
+        <CalendarIcon color={palette.icon} size={20} />
+      </MotionPressable>
+    </>
+  );
+}
+
 export function VacationForm({
   year,
   initialPeriod,
@@ -94,6 +137,10 @@ export function VacationForm({
     setDatePicker(field);
   };
 
+  // Лимит не от границы года (31.12), значит его съели пересечения с другими отпусками.
+  const limitedByOtherVacations = (start: string, maxDays: number) =>
+    maxDays < daysBetweenDates(start, `${year}-12-31`);
+
   const handleStartChange = (date: string) => {
     if (disabledDates.has(date)) return;
     setStartIso(date);
@@ -122,7 +169,7 @@ export function VacationForm({
     const parsedDays = parseInt(cleaned, 10);
     if (!isNaN(parsedDays) && parsedDays > 0 && startIso) {
       const maxDays = getMaxVacationDays(startIso, year, otherVacations);
-      if (parsedDays > maxDays && maxDays < daysBetweenDates(startIso, `${year}-12-31`)) {
+      if (parsedDays > maxDays && limitedByOtherVacations(startIso, maxDays)) {
         setDaysText(endIso ? String(daysBetweenDates(startIso, endIso)) : '');
         showVacationConflict();
         return;
@@ -144,12 +191,12 @@ export function VacationForm({
       const newDays = currentDays + 1;
       setDaysText(String(newDays));
       setEndIso(addDaysToDate(startIso, newDays));
-    } else if (maxDays < daysBetweenDates(startIso, `${year}-12-31`)) {
+    } else if (limitedByOtherVacations(startIso, maxDays)) {
       showVacationConflict();
     }
   };
   const [selectedColor, setSelectedColor] = useState(
-    initialPeriod?.color ?? '#2DD4BF',
+    initialPeriod?.color ?? DEFAULT_COLOR,
   );
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -226,52 +273,20 @@ export function VacationForm({
             { backgroundColor: palette.surface, borderColor: palette.border },
           ]}
         >
-          <Text style={[styles.cardTitle, { color: palette.title }]}>
-            {t('vacation.startDate')}
-          </Text>
-          <MotionPressable
-            accessibilityRole="button"
-            accessibilityLabel={t('vacation.startDate')}
-            accessibilityValue={{ text: startIso ? isoToDisplayDate(startIso) : 'DD.MM' }}
+          <DateField
+            label={t('vacation.startDate')}
             testID="vacation-start-date"
+            iso={startIso}
+            palette={palette}
             onPress={() => openDatePicker('start')}
-            style={({ pressed }) => [
-              styles.input,
-              {
-                backgroundColor: palette.surfaceMuted,
-                borderColor: palette.border,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <Text style={[styles.dateText, { color: startIso ? palette.title : palette.subtitle }]}>
-              {startIso ? isoToDisplayDate(startIso) : 'DD.MM'}
-            </Text>
-            <CalendarIcon color={palette.icon} size={20} />
-          </MotionPressable>
-          <Text style={[styles.cardTitle, { color: palette.title }]}>
-            {t('vacation.endDate')}
-          </Text>
-          <MotionPressable
-            accessibilityRole="button"
-            accessibilityLabel={t('vacation.endDate')}
-            accessibilityValue={{ text: endIso ? isoToDisplayDate(endIso) : 'DD.MM' }}
+          />
+          <DateField
+            label={t('vacation.endDate')}
             testID="vacation-end-date"
+            iso={endIso}
+            palette={palette}
             onPress={() => openDatePicker('end')}
-            style={({ pressed }) => [
-              styles.input,
-              {
-                backgroundColor: palette.surfaceMuted,
-                borderColor: palette.border,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <Text style={[styles.dateText, { color: endIso ? palette.title : palette.subtitle }]}>
-              {endIso ? isoToDisplayDate(endIso) : 'DD.MM'}
-            </Text>
-            <CalendarIcon color={palette.icon} size={20} />
-          </MotionPressable>
+          />
           <Text style={[styles.cardTitle, { color: palette.title }]}>
             {t('vacation.days')}
           </Text>
@@ -571,13 +586,5 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 24,
     fontWeight: '700',
-  },
-  preHolidayIcon: {
-    fontSize: 20,
-  },
-  preHolidayText: {
-    fontSize: 14,
-    fontWeight: '500',
-    flex: 1,
   },
 });

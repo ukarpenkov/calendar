@@ -13,6 +13,7 @@ import {
   initializeDatabase,
   USER_JSON_IMPORT_YEAR_METADATA_KEY,
 } from '../../../shared/lib/db';
+import { getExpectedDayCount } from '../../../shared/lib/date/expectedDayCount';
 import { resolveBundledCalendarRegionForSeed } from '../../../shared/lib/settings';
 import { getBundledCalendarJsonForRegion } from './bundledCalendarJsonByLanguage';
 import {
@@ -20,10 +21,6 @@ import {
   mapCalendarDayToSqlParams,
 } from './mappers';
 import type { CalendarDay, CalendarYear } from './types';
-
-function getExpectedDayCount(year: number): number {
-  return new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29 ? 366 : 365;
-}
 
 function isCompleteCalendarYear(calendar: CalendarYear): boolean {
   return (

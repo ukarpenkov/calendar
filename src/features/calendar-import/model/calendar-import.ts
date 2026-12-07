@@ -1,4 +1,5 @@
 import type { CalendarDay, CalendarYear } from '../../../entities/calendar';
+import { getExpectedDayCount } from '../../../shared/lib/date/expectedDayCount';
 import {
   CalendarImportValidationError,
   type CalendarImportValidationIssue,
@@ -23,10 +24,6 @@ function createIssue(
 
 function getIsoWeekday(utcDay: number): number {
   return utcDay === 0 ? 7 : utcDay;
-}
-
-function getExpectedDayCount(year: number): number {
-  return new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29 ? 366 : 365;
 }
 
 function parseIsoDate(value: string): {

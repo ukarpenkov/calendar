@@ -52,6 +52,14 @@ import {
 } from './MonthPagerViewport';
 import { getMonthDetailLayoutMetrics } from './monthDetailLayout';
 
+/** Сегодня выделяется только если дата входит в открытый месяц. */
+function resolveTodayInMonth(
+  days: readonly CalendarDay[] | undefined,
+  todayDate: string,
+): string | null {
+  return days?.some(day => day.date === todayDate) ? todayDate : null;
+}
+
 type MonthDetailScreenProps = {
   monthDetails: CalendarYearMonthDetails;
   month: number;
@@ -209,9 +217,7 @@ export function MonthDetailScreen({
   const prevMonth = month > 1 ? month - 1 : null;
   const nextMonth = month < 12 ? month + 1 : null;
   const [selectedDate, setSelectedDate] = useState<string | null>(() =>
-    monthDetails[month]?.days.some(day => day.date === todayDate)
-      ? todayDate
-      : null,
+    resolveTodayInMonth(monthDetails[month]?.days, todayDate),
   );
   const previousVisible = useRef(false);
 
@@ -221,11 +227,7 @@ export function MonthDetailScreen({
   );
   useLayoutEffect(() => {
     if (visible && !previousVisible.current) {
-      setSelectedDate(
-        monthDetails[month]?.days.some(day => day.date === todayDate)
-          ? todayDate
-          : null,
-      );
+      setSelectedDate(resolveTodayInMonth(monthDetails[month]?.days, todayDate));
     }
     previousVisible.current = visible;
   }, [month, monthDetails, todayDate, visible]);
@@ -421,6 +423,4 @@ export function MonthDetailScreen({
     </View>
   );
 }
-
-export { MemoizedCalendarDayCell as MemoizedMonthDetailDayCell } from '../../../entities/calendar/ui/CalendarMonthGrid';
 

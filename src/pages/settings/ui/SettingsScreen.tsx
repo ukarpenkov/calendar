@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBundledCalendarRegion } from '../../../features/calendar-language-sync';
-import type { CalendarDataSource } from '../../../entities/calendar';
+import type { CalendarDataSource, CalendarPalette } from '../../../entities/calendar';
 import { getUserJsonImportYear } from '../../../entities/calendar';
 import { useAppLocalization } from '../../../shared/lib/localization';
 import { useAppTheme } from '../../../shared/lib/theme';
@@ -214,7 +214,7 @@ export function SettingsScreen({
 type SectionCardProps = {
   title: string;
   subtitle: string;
-  palette: ReturnType<typeof useAppTheme>['palette'];
+  palette: CalendarPalette;
   children: ReactNode;
 };
 
@@ -244,7 +244,7 @@ type SettingRowProps = {
   title: string;
   subtitle: string;
   trailing: ReactNode;
-  palette: ReturnType<typeof useAppTheme>['palette'];
+  palette: CalendarPalette;
   onPress?: () => void;
 };
 
@@ -288,7 +288,7 @@ function SettingRow({
 function Divider({
   palette,
 }: {
-  palette: ReturnType<typeof useAppTheme>['palette'];
+  palette: CalendarPalette;
 }) {
   return <View style={[styles.divider, { backgroundColor: palette.border }]} />;
 }
@@ -296,7 +296,7 @@ function Divider({
 type AboutLineProps = {
   label: string;
   value: string;
-  palette: ReturnType<typeof useAppTheme>['palette'];
+  palette: CalendarPalette;
 };
 
 function AboutLine({ label, value, palette }: AboutLineProps) {

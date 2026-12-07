@@ -322,15 +322,10 @@ export function getDayDrawableResourceName(day: CalendarDay): string {
     const key = getWorkdayImageKey(day);
     return key ? `day_${key}` : 'day_work_default';
   }
-  if (day.type === 'weekend') {
+  if (day.type === 'weekend' || day.type === 'holiday') {
     const specific = getCountrySpecificDrawable(day);
     if (specific) return specific;
-    return 'day_holday_default';
-  }
-  if (day.type === 'holiday') {
-    const specific = getCountrySpecificDrawable(day);
-    if (specific) return specific;
-    return 'day_default_fiesta_fallback';
+    return day.type === 'weekend' ? 'day_holday_default' : 'day_default_fiesta_fallback';
   }
 
   return 'day_work_default';
@@ -340,4 +335,4 @@ export function getVacationDrawableResourceName(): string {
   return 'day_default_vacancy_chill';
 }
 
-export { WIDGET_IMAGE_BY_KEY, WIDGET_DEFAULT_IMAGE_BY_MONTH };
+export { WIDGET_DEFAULT_IMAGE_BY_MONTH };
